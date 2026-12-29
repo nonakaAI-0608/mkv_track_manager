@@ -86,7 +86,8 @@ class Guards(unittest.TestCase):
             with self.assertRaises(PermissionError):
                 self.execute()
         self.assertEqual(self.path.read_bytes(), b'original content')
-        self.assertEqual(self.path.with_suffix('.mkv.bak').read_bytes(), b'original content')
+        # v1.5.1: the backup made by this failed attempt is removed so a retry is not blocked.
+        self.assertFalse(self.path.with_suffix('.mkv.bak').exists())
 
     def test_backup_copy_fallback(self):
         with patch('engine.run', side_effect=self.remux), patch('engine.identify', return_value=self.after), patch('engine.os.link', side_effect=OSError('unsupported')):
